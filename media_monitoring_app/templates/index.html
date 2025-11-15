@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+
+{% block title %}Home - Media Monitoring{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-8 mx-auto">
+        <div class="text-center mb-5">
+            <h1 class="display-4"><i class="bi bi-newspaper"></i> Media Monitoring Application</h1>
+            <p class="lead">Analyze news coverage with advanced sentiment analysis and comprehensive reporting</p>
+        </div>
+
+        <div class="card shadow-sm mb-4">
+            <div class="card-body">
+                <h2 class="card-title h4">Features</h2>
+                <div class="row mt-4">
+                    <div class="col-md-6 mb-3">
+                        <div class="feature-box">
+                            <i class="bi bi-emoji-smile fs-3 text-primary"></i>
+                            <h5 class="mt-2">Sentiment Analysis</h5>
+                            <p class="text-muted">Evaluate sentiment of articles with scoring and visualization</p>
+                        </div>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <div class="feature-box">
+                            <i class="bi bi-person-badge fs-3 text-primary"></i>
+                            <h5 class="mt-2">Spokesperson Analysis</h5>
+                            <p class="text-muted">Track spokesperson mentions and visibility metrics</p>
+                        </div>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <div class="feature-box">
+                            <i class="bi bi-tags fs-3 text-primary"></i>
+                            <h5 class="mt-2">Keyword Analysis</h5>
+                            <p class="text-muted">Extract and rank keywords with word cloud visualization</p>
+                        </div>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <div class="feature-box">
+                            <i class="bi bi-file-earmark-text fs-3 text-primary"></i>
+                            <h5 class="mt-2">Publication Analysis</h5>
+                            <p class="text-muted">Analyze coverage by source with trends over time</p>
+                        </div>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <div class="feature-box">
+                            <i class="bi bi-pencil-square fs-3 text-primary"></i>
+                            <h5 class="mt-2">Journalist Analysis</h5>
+                            <p class="text-muted">Identify journalist engagement and sentiment patterns</p>
+                        </div>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <div class="feature-box">
+                            <i class="bi bi-file-pdf fs-3 text-primary"></i>
+                            <h5 class="mt-2">Comprehensive Reports</h5>
+                            <p class="text-muted">Generate PDF and CSV reports with all insights</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h2 class="card-title h4">Getting Started</h2>
+                <ol class="mt-3">
+                    <li class="mb-2">Upload a CSV file with news articles (Date, Title, Content, Source, Author)</li>
+                    <li class="mb-2">Configure analysis parameters (client name, spokespersons)</li>
+                    <li class="mb-2">View comprehensive analysis results with interactive charts</li>
+                    <li class="mb-2">Download detailed reports in PDF or CSV format</li>
+                </ol>
+                <div class="text-center mt-4">
+                    <a href="{{ url_for('upload') }}" class="btn btn-primary btn-lg">
+                        <i class="bi bi-upload"></i> Upload CSV File
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

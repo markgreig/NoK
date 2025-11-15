@@ -1,0 +1,249 @@
+{% extends "base.html" %}
+
+{% block title %}Analysis Results - Media Monitoring{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1><i class="bi bi-graph-up-arrow"></i> Analysis Results</h1>
+            <div class="btn-group">
+                <a href="{{ url_for('download_pdf') }}" class="btn btn-success">
+                    <i class="bi bi-file-pdf"></i> Download PDF Report
+                </a>
+                <a href="{{ url_for('download_csv') }}" class="btn btn-info">
+                    <i class="bi bi-file-csv"></i> Export CSV
+                </a>
+            </div>
+        </div>
+
+        <!-- Summary Card -->
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="bi bi-info-circle"></i> Executive Summary</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-3">
+                        <div class="stat-box">
+                            <h3 class="text-primary">{{ analysis_data.summary.total_articles }}</h3>
+                            <p class="text-muted mb-0">Total Articles</p>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="stat-box">
+                            <h3 class="text-success">{{ analysis_data.sentiment_summary.sentiment_counts.get('Positive', 0) }}</h3>
+                            <p class="text-muted mb-0">Positive Articles</p>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="stat-box">
+                            <h3 class="text-danger">{{ analysis_data.sentiment_summary.sentiment_counts.get('Negative', 0) }}</h3>
+                            <p class="text-muted mb-0">Negative Articles</p>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="stat-box">
+                            <h3 class="text-secondary">{{ analysis_data.sentiment_summary.sentiment_counts.get('Neutral', 0) }}</h3>
+                            <p class="text-muted mb-0">Neutral Articles</p>
+                        </div>
+                    </div>
+                </div>
+                <hr>
+                <p><strong>Date Range:</strong> {{ analysis_data.summary.date_range.start }} to {{ analysis_data.summary.date_range.end }}</p>
+                <p><strong>Average Sentiment:</strong> {{ "%.3f"|format(analysis_data.sentiment_summary.avg_sentiment_score) }}</p>
+                {% if client_name %}
+                <p><strong>Client:</strong> {{ client_name }}</p>
+                <p><strong>Client Mentions:</strong> {{ analysis_data.sentiment_summary.client_mentioned_count }}</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Sentiment Analysis Section -->
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0"><i class="bi bi-emoji-smile"></i> Sentiment Analysis</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        {% if charts.sentiment_distribution %}
+                        <img src="{{ url_for('static', filename='reports/' + charts.sentiment_distribution|basename) }}"
+                             class="img-fluid" alt="Sentiment Distribution">
+                        {% endif %}
+                    </div>
+                    <div class="col-md-6">
+                        {% if charts.sentiment_trend %}
+                        <img src="{{ url_for('static', filename='reports/' + charts.sentiment_trend|basename) }}"
+                             class="img-fluid" alt="Sentiment Trend">
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Keyword Analysis Section -->
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0"><i class="bi bi-tags"></i> Keyword Analysis</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6>Top Keywords</h6>
+                        {% if charts.keywords %}
+                        <img src="{{ url_for('static', filename='reports/' + charts.keywords|basename) }}"
+                             class="img-fluid" alt="Top Keywords">
+                        {% endif %}
+                    </div>
+                    <div class="col-md-6">
+                        <h6>Word Cloud</h6>
+                        {% if charts.wordcloud %}
+                        <img src="{{ url_for('static', filename='reports/' + charts.wordcloud|basename) }}"
+                             class="img-fluid" alt="Word Cloud">
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="table-responsive mt-3">
+                    <table class="table table-striped table-sm">
+                        <thead>
+                            <tr>
+                                <th>Rank</th>
+                                <th>Keyword</th>
+                                <th>Frequency</th>
+                                <th>Avg Sentiment</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for keyword in analysis_data.top_keywords[:10] %}
+                            <tr>
+                                <td>{{ loop.index }}</td>
+                                <td>{{ keyword.Keyword }}</td>
+                                <td>{{ keyword.Frequency }}</td>
+                                <td>{{ "%.3f"|format(keyword.Avg_Sentiment) }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Publication Analysis Section -->
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-warning text-dark">
+                <h5 class="mb-0"><i class="bi bi-file-earmark-text"></i> Publication Analysis</h5>
+            </div>
+            <div class="card-body">
+                {% if charts.publications %}
+                <img src="{{ url_for('static', filename='reports/' + charts.publications|basename) }}"
+                     class="img-fluid mb-3" alt="Top Publications">
+                {% endif %}
+
+                <div class="table-responsive">
+                    <table class="table table-striped table-sm">
+                        <thead>
+                            <tr>
+                                <th>Publication</th>
+                                <th>Articles</th>
+                                <th>Avg Sentiment</th>
+                                <th>Coverage %</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for pub in analysis_data.top_publications[:10] %}
+                            <tr>
+                                <td>{{ pub.source }}</td>
+                                <td>{{ pub.article_count }}</td>
+                                <td>{{ "%.3f"|format(pub.avg_sentiment) }}</td>
+                                <td>{{ "%.1f"|format(pub.coverage_percentage) }}%</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Spokesperson Analysis Section -->
+        {% if spokespersons and analysis_data.spokesperson_summary %}
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-purple text-white" style="background-color: #6f42c1;">
+                <h5 class="mb-0"><i class="bi bi-person-badge"></i> Spokesperson Analysis</h5>
+            </div>
+            <div class="card-body">
+                {% if charts.spokespersons %}
+                <img src="{{ url_for('static', filename='reports/' + charts.spokespersons|basename) }}"
+                     class="img-fluid mb-3" alt="Spokesperson Visibility">
+                {% endif %}
+
+                {% for sp in analysis_data.spokesperson_summary[:5] %}
+                <div class="mb-3">
+                    <h6><strong>{{ sp.spokesperson }}</strong></h6>
+                    <ul>
+                        <li>Total Mentions: {{ sp.total_mentions }}</li>
+                        <li>Articles Mentioned: {{ sp.articles_mentioned }}</li>
+                        <li>Average Sentiment: {{ "%.3f"|format(sp.avg_sentiment) }}</li>
+                        <li>Visibility: {{ "%.1f"|format(sp.visibility_percentage) }}%</li>
+                    </ul>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Journalist Analysis Section -->
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-secondary text-white">
+                <h5 class="mb-0"><i class="bi bi-pencil-square"></i> Journalist Analysis</h5>
+            </div>
+            <div class="card-body">
+                {% if charts.journalists %}
+                <img src="{{ url_for('static', filename='reports/' + charts.journalists|basename) }}"
+                     class="img-fluid mb-3" alt="Top Journalists">
+                {% endif %}
+
+                <div class="table-responsive">
+                    <table class="table table-striped table-sm">
+                        <thead>
+                            <tr>
+                                <th>Journalist</th>
+                                <th>Articles</th>
+                                <th>Publications</th>
+                                <th>Avg Sentiment</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for journalist in analysis_data.top_journalists[:10] %}
+                            <tr>
+                                <td>{{ journalist.author }}</td>
+                                <td>{{ journalist.article_count }}</td>
+                                <td>{{ journalist.publication_count }}</td>
+                                <td>{{ "%.3f"|format(journalist.avg_sentiment) }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="text-center mb-4">
+            <a href="{{ url_for('reset') }}" class="btn btn-outline-primary">
+                <i class="bi bi-arrow-clockwise"></i> Start New Analysis
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Add basename filter for Jinja2
+function basename(path) {
+    return path.split('/').pop();
+}
+</script>
+{% endblock %}
